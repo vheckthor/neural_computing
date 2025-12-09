@@ -1,29 +1,28 @@
 
-% Scaling Factor: this is required because the provided
-% current value is too low to generate an action potential, the minimum
-% value is 20nA so all provided input current variation are scaled by this
-% proportion
-Input_current_scaling_factor = 20;
+%We need to either scale the currents or the Membrane Resistance
+% The membrane resistance was scaled by a factor of 20 to make the input
+% currents still within biological limits
+membrane_resistance_scaling  = 20;
 
 % Given Parameters (using consistent units: ms, mV, MΩ, nA)
 tau_m = 10;     % Membrane time constant (ms)
-R = 1;          % Membrane resistance (MΩ) - Changed from 1000 to 1
+R = 1 * membrane_resistance_scaling;% Membrane resistance (MΩ)
 V_rest = -65;   % Resting potential (mV)
 V_th = -50;     % Spike threshold (mV)
 V_reset = -70;  % Reset potential after spike (mV)
 I_imp = 1;    % Constant current input as provided
-I_inpc = I_imp * Input_current_scaling_factor; % Constant input current (nA)
+I_inpc = I_imp ; % Constant input current (nA)
 
 T_ref = 5.0;    % Refractory period (ms)
 
-mode = 'disease';
+mode = 'Disease';
 
 switch mode
     case 'Healthy'
         % Initialize parameters for the healthy mode
         V_th = -50;
         disp('Running simulation in Healthy mode...');
-    case 'disease'
+    case 'Disease'
         % Initialize parameters for the disease mode
         V_th = -55; % Adjusted spike threshold for disease mode
         disp('Running simulation in Disease mode...');
@@ -86,7 +85,7 @@ plot([0, T], [V_rest V_rest], 'k:');
 title('Leaky Integrate-and-Fire Model')
 
 if strcmpi(mode, 'healthy') == true
-    subtitle(['Membrane Potential (V_m) for I = ' num2str(I_imp) ' nA ' ' & ' 'Current Scaling Factor = ' num2str(20)], ...
+    subtitle(['Membrane Potential (V_m) plot against Time (ms) for I = ' num2str(I_imp) ' nA '], ...
         "FontSize",10);
 else
     subtitle(['Mimic of pathological condition at threshold ' num2str(V_th) 'mV'])
@@ -122,7 +121,7 @@ yticks([1]);
 title('Spike Train (Output Firing Pattern)');
 
 if strcmpi(mode, 'healthy') == true
-    subtitle(['I = ' num2str(I_imp) ' nA ' ' & ' 'Scaling Factor = ' num2str(20)])
+    subtitle(['I = ' num2str(I_imp) ' nA '])
 else
     subtitle(['Mimic of pathological condition at threshold ' num2str(V_th) 'mV'])
 end
